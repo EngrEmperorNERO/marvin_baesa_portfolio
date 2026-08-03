@@ -1,0 +1,10 @@
+import type { Testimonial } from "@/types/portfolio";
+
+export const testimonials: Testimonial[] = [
+  { id: "kim-singh", order: 1, quote: "Marvin was a key force behind our operational transformation, seamlessly integrating systems like HubSpot and Power BI to build dynamic dashboards and performance reports that not only visualized our data but uncovered meaningful insights, enabling our leadership to make strategic decisions with confidence.", author: "Kim Singh", role: "Operations Manager" },
+  { id: "carlos-cruz", order: 2, quote: "Marvin is an exceptional worker, always reliable and ready for work. He never shies away from overtime and extra responsibilities. He works excellently with my team and was always professional. A complete worker who will be an asset in any position he is offered.", author: "Carlos Cruz", role: "Data Quality Manager" },
+  { id: "chip-lewis", order: 3, quote: "Marvin has done an outstanding job with reporting, consistently stepping up and exceeding expectations. We are truly impressed with his dedication and performance. Keep up the great work!", author: "Chip Lewis", role: "Executive" },
+  { id: "david-sigler", order: 4, quote: "Even though Marvin hasn't been with us for long, his impact has been undeniable. His skills, dedication, and commitment to excellence have truly stood out. Excited to see what's ahead for him!", author: "David Sigler", role: "Executive" },
+  { id: "sebastian-de-luca", order: 5, quote: "Marvin's approach to data analysis is exceptional—always prioritizing the highest quality of data. His dedication and attention to detail ensure accuracy and reliability in every report. Highly recommended!", author: "Sebastian De Luca", role: "Executive" },
+  { id: "george-lin", order: 6, quote: "I really appreciate the effort Marvin has put into this project. His work on the Multi-Page Streamlit app has been outstanding—thorough, high-quality, and exactly what we needed. Marvin's dedication and attention to detail stood out throughout the process.", author: "George Lin", role: "Executive" },
+];
