@@ -1,4 +1,5 @@
 import { Building2, Calendar } from "lucide-react";
+import SectionHeader from "@/components/common/SectionHeader";
 import type { Experience } from "@/types/portfolio";
 
 interface ProfileExperienceProps {
@@ -8,10 +9,11 @@ interface ProfileExperienceProps {
 const ProfileExperience = ({ selectedExperiences }: ProfileExperienceProps) => (
   <section className="section-padding">
     <div className="section-container">
-      <div className="max-w-3xl mb-12">
-        <h2 className="section-title">Relevant Experience</h2>
-        <p className="section-subtitle">Selected roles and engagements connected to this specialization.</p>
-      </div>
+      <SectionHeader
+        className="mb-12"
+        title="Relevant Experience"
+        description="Selected roles and engagements connected to this specialization."
+      />
       <div className="space-y-8 max-w-5xl">
         {selectedExperiences.map((experience) => (
           <article key={experience.id} className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-5 border-t border-border pt-6">

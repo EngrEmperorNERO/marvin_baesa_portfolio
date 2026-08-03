@@ -1,7 +1,6 @@
 import { ArrowRight, Award, Building2, Calendar, GraduationCap } from "lucide-react";
 import { Link } from "react-router-dom";
-import Footer from "@/components/layout/Footer";
-import Header from "@/components/layout/Header";
+import PageShell from "@/components/layout/PageShell";
 import { Button } from "@/components/ui/button";
 import { certifications } from "@/data/certifications";
 import { education } from "@/data/education";
@@ -15,10 +14,8 @@ const CompleteProfile = () => {
   useDocumentMetadata(completeProfileConfiguration.seoTitle, completeProfileConfiguration.seoDescription);
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <main className="pt-28 lg:pt-32">
-        <section className="pb-16 lg:pb-20">
+    <PageShell mainClassName="pt-28 lg:pt-32">
+      <section className="pb-16 lg:pb-20">
           <div className="section-container">
             <div className="max-w-4xl">
               <p className="text-sm font-medium uppercase tracking-wider text-primary mb-4">
@@ -30,18 +27,18 @@ const CompleteProfile = () => {
               <p className="text-xl text-muted-foreground">{profile.tagline}</p>
             </div>
           </div>
-        </section>
+      </section>
 
-        <section className="section-padding bg-secondary/30">
+      <section className="section-padding bg-secondary/30">
           <div className="section-container">
             <h2 className="section-title">Professional Summary</h2>
             <div className="max-w-4xl space-y-5 text-muted-foreground leading-relaxed">
               {profile.summaryParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
           </div>
-        </section>
+      </section>
 
-        <section className="section-padding">
+      <section className="section-padding">
           <div className="section-container">
             <h2 className="section-title mb-10">Professional Experience</h2>
             <div className="space-y-10 max-w-5xl">
@@ -72,9 +69,9 @@ const CompleteProfile = () => {
               ))}
             </div>
           </div>
-        </section>
+      </section>
 
-        <section className="section-padding bg-secondary/30">
+      <section className="section-padding bg-secondary/30">
           <div className="section-container">
             <h2 className="section-title mb-10">Skills & Technology</h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -98,9 +95,9 @@ const CompleteProfile = () => {
               })}
             </div>
           </div>
-        </section>
+      </section>
 
-        <section className="section-padding">
+      <section className="section-padding">
           <div className="section-container">
             <div className="grid lg:grid-cols-2 gap-12">
               <div>
@@ -133,9 +130,9 @@ const CompleteProfile = () => {
               </div>
             </div>
           </div>
-        </section>
+      </section>
 
-        <section className="section-padding bg-secondary/30">
+      <section className="section-padding bg-secondary/30">
           <div className="section-container text-center">
             <h2 className="section-title">Selected Projects</h2>
             <p className="section-subtitle mx-auto mb-8">{completeProfileConfiguration.projectsSummary}</p>
@@ -146,10 +143,8 @@ const CompleteProfile = () => {
               </Link>
             </Button>
           </div>
-        </section>
-      </main>
-      <Footer />
-    </div>
+      </section>
+    </PageShell>
   );
 };
 

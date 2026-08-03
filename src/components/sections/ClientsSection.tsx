@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { clients } from "@/data/clients";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const ClientsSection = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -8,9 +9,11 @@ const ClientsSection = () => {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const scrollPositionRef = useRef(0);
   const animationRef = useRef<number>();
+  const prefersReducedMotion = useReducedMotion();
   
   // Duplicate clients for seamless loop
   const duplicatedClients = [...clients, ...clients];
+  const displayedClients = prefersReducedMotion ? clients : duplicatedClients;
 
   const scroll = (direction: 'left' | 'right') => {
     const scrollContainer = scrollRef.current;
@@ -21,12 +24,12 @@ const ClientsSection = () => {
       : scrollPositionRef.current + scrollAmount;
     
     scrollPositionRef.current = newPosition;
-    scrollContainer.scrollTo({ left: newPosition, behavior: 'smooth' });
+    scrollContainer.scrollTo({ left: newPosition, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
   useEffect(() => {
     const scrollContainer = scrollRef.current;
-    if (!scrollContainer) return;
+    if (!scrollContainer || prefersReducedMotion) return;
 
     const scrollSpeed = 0.5;
 
@@ -55,7 +58,7 @@ const ClientsSection = () => {
         cancelAnimationFrame(animationRef.current);
       }
     };
-  }, [isPaused]);
+  }, [isPaused, prefersReducedMotion]);
 
   // Sync scroll position when user manually scrolls
   const handleScroll = () => {
@@ -79,15 +82,17 @@ const ClientsSection = () => {
           {/* Navigation buttons */}
           <button 
             onClick={() => scroll('left')}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-card border border-border rounded-full flex items-center justify-center hover:bg-primary/10 hover:border-primary/50 transition-all duration-300 shadow-lg"
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-card border border-border rounded-full flex items-center justify-center hover:bg-primary/10 hover:border-primary/50 transition-all duration-300 shadow-lg"
+            aria-label="Scroll client logos left"
           >
-            <ChevronLeft className="w-5 h-5 text-foreground" />
+            <ChevronLeft className="w-5 h-5 text-foreground" aria-hidden="true" />
           </button>
           <button 
             onClick={() => scroll('right')}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-card border border-border rounded-full flex items-center justify-center hover:bg-primary/10 hover:border-primary/50 transition-all duration-300 shadow-lg"
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-card border border-border rounded-full flex items-center justify-center hover:bg-primary/10 hover:border-primary/50 transition-all duration-300 shadow-lg"
+            aria-label="Scroll client logos right"
           >
-            <ChevronRight className="w-5 h-5 text-foreground" />
+            <ChevronRight className="w-5 h-5 text-foreground" aria-hidden="true" />
           </button>
 
           {/* Gradient fade edges */}
@@ -105,7 +110,7 @@ const ClientsSection = () => {
             }}
             onScroll={handleScroll}
           >
-            {duplicatedClients.map((client, index) => (
+            {displayedClients.map((client, index) => (
               <div 
                 key={`${client.id}-${index}`}
                 className={`flex-shrink-0 h-24 w-40 bg-white rounded-lg flex items-center justify-center border p-4 transition-all duration-300 cursor-pointer ${

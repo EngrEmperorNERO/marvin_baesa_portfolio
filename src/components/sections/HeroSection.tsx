@@ -3,6 +3,7 @@ import { Mail, ArrowDown, Github, Facebook, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import marvinProfile from "@/assets/marvin-profile.png";
 import { profile } from "@/data/profile";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const socialIcons = {
   facebook: Facebook,
@@ -10,17 +11,23 @@ const socialIcons = {
 };
 
 // Animated counter component
-const AnimatedStat = ({ value, suffix, label, index }: { 
+const AnimatedStat = ({ value, suffix, label, index, prefersReducedMotion }: {
   value: number; 
   suffix: string; 
   label: string;
   index: number;
+  prefersReducedMotion: boolean;
 }) => {
-  const [count, setCount] = useState(0);
-  const [hasStarted, setHasStarted] = useState(false);
+  const [count, setCount] = useState(prefersReducedMotion ? value : 0);
+  const [hasStarted, setHasStarted] = useState(prefersReducedMotion);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      setHasStarted(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && !hasStarted) {
@@ -35,9 +42,14 @@ const AnimatedStat = ({ value, suffix, label, index }: {
     }
 
     return () => observer.disconnect();
-  }, [hasStarted]);
+  }, [hasStarted, prefersReducedMotion]);
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      setCount(value);
+      return;
+    }
+
     if (!hasStarted) return;
 
     const duration = 2000;
@@ -72,7 +84,7 @@ const AnimatedStat = ({ value, suffix, label, index }: {
         cancelAnimationFrame(animationFrame);
       }
     };
-  }, [hasStarted, value, index]);
+  }, [hasStarted, value, index, prefersReducedMotion]);
 
   return (
     <div 
@@ -89,6 +101,7 @@ const AnimatedStat = ({ value, suffix, label, index }: {
 
 const HeroSection = () => {
   const [imageLoaded, setImageLoaded] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
   
   const scrollToServices = () => {
     document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
@@ -143,9 +156,10 @@ const HeroSection = () => {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`${link.platform} profile`}
                     className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
                   >
-                    <SocialIcon className="w-5 h-5" />
+                    <SocialIcon className="w-5 h-5" aria-hidden="true" />
                   </a>
                 );
               })}
@@ -195,6 +209,7 @@ const HeroSection = () => {
               suffix={stat.suffix}
               label={stat.label}
               index={index}
+              prefersReducedMotion={prefersReducedMotion}
             />
           ))}
         </div>

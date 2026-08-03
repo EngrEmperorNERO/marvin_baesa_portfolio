@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import PageContainer from "@/components/layout/PageContainer";
 import { profile } from "@/data/profile";
 
 const Footer = () => {
@@ -7,7 +8,7 @@ const Footer = () => {
 
   return (
     <footer className="py-8 border-t border-border bg-background">
-      <div className="section-container">
+      <PageContainer>
         <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
           <p>© {currentYear} {profile.name}. All rights reserved.</p>
           {location.pathname === "/" ? (
@@ -18,7 +19,7 @@ const Footer = () => {
             </Link>
           )}
         </div>
-      </div>
+      </PageContainer>
     </footer>
   );
 };

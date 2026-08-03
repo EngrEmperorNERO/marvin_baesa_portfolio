@@ -16,11 +16,20 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+      },
+      maxWidth: {
+        page: "var(--width-page)",
+        reading: "var(--width-reading)",
+        media: "var(--width-media)",
       },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
+        ink: "hsl(var(--ink))",
+        faint: "hsl(var(--text-faint))",
+        verified: "hsl(var(--verified))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {

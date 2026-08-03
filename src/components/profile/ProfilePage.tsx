@@ -1,5 +1,4 @@
-import Footer from "@/components/layout/Footer";
-import Header from "@/components/layout/Header";
+import PageShell from "@/components/layout/PageShell";
 import ProfileCapabilities from "@/components/profile/ProfileCapabilities";
 import ProfileCTA from "@/components/profile/ProfileCTA";
 import ProfileExperience from "@/components/profile/ProfileExperience";
@@ -39,19 +38,15 @@ const ProfilePage = ({ specializationProfile }: ProfilePageProps) => {
   const selectedTestimonials = selectByIds(testimonials, specializationProfile.testimonialIds);
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <main>
-        <ProfileHero specializationProfile={specializationProfile} />
-        <ProfileCapabilities specializationProfile={specializationProfile} selectedServices={selectedServices} />
-        <ProfileProjects selectedProjects={selectedProjects} />
-        <ProfileExperience selectedExperiences={selectedExperiences} />
-        <ProfileSkills selectedSkillCategories={selectedSkillCategories} selectedSkills={selectedSkills} />
-        <ProfileTestimonials selectedTestimonials={selectedTestimonials} />
-        <ProfileCTA specializationProfile={specializationProfile} />
-      </main>
-      <Footer />
-    </div>
+    <PageShell>
+      <ProfileHero specializationProfile={specializationProfile} />
+      <ProfileCapabilities specializationProfile={specializationProfile} selectedServices={selectedServices} />
+      <ProfileProjects selectedProjects={selectedProjects} />
+      <ProfileExperience selectedExperiences={selectedExperiences} />
+      <ProfileSkills selectedSkillCategories={selectedSkillCategories} selectedSkills={selectedSkills} />
+      <ProfileTestimonials selectedTestimonials={selectedTestimonials} />
+      <ProfileCTA specializationProfile={specializationProfile} />
+    </PageShell>
   );
 };
 
