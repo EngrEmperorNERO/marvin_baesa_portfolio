@@ -69,7 +69,7 @@ const MobileNavigation = ({ pathname, hash }: MobileNavigationProps) => {
         <nav className="flex-1 overflow-y-auto px-3 py-5" aria-label="Mobile navigation">
           <div className="space-y-1">
             <MobileNavLink to="/" active={isHomepage && hash === ""}>Home</MobileNavLink>
-            <MobileNavLink to="/#projects" active={isHomepage && hash === "#projects"}>Work</MobileNavLink>
+            <MobileNavLink to="/#work" active={isHomepage && (hash === "#work" || hash === "#projects")}>Work</MobileNavLink>
             <MobileNavLink to="/cv/complete" active={pathname === "/cv/complete"}>Complete Profile</MobileNavLink>
             <MobileNavLink to="/#about" active={isHomepage && hash === "#about"}>About</MobileNavLink>
             <MobileNavLink to="/#contact" active={isHomepage && hash === "#contact"}>Contact</MobileNavLink>
