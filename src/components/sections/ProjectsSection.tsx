@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { projectGroups, projects } from "@/data/projects";
+import { getSafeProjectMedia } from "@/lib/projects";
 
 
 const ProjectsSection = () => {
@@ -16,6 +17,9 @@ const ProjectsSection = () => {
   const dashboardCount = projects.filter((project) => project.type === "dashboard").length;
   const automationCount = projects.filter((project) => project.type === "automation").length;
   const webAppCount = projects.filter((project) => project.type === "webapp").length;
+  const selectedMedia = selectedProject ? getSafeProjectMedia(selectedProject) : [];
+  const selectedScreenshots = selectedMedia.filter((media) => media.role === "screenshot");
+  const selectedPrimaryMedia = selectedMedia.find((media) => media.role === "primary");
 
   return (
     <section id="projects" className="section-padding bg-secondary/30">
@@ -65,31 +69,39 @@ const ProjectsSection = () => {
                   </p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {items.map((project, index) => (
-                    <div
-                      key={project.id}
-                      onClick={() => setSelectedProject(project)}
-                      className="group relative overflow-hidden rounded-xl bg-card border border-border shadow-sm cursor-pointer transition-all duration-300 hover:shadow-xl hover:shadow-primary/10 hover:border-primary/30 hover:-translate-y-1"
-                      style={{
-                        animation: isExpanded ? `fadeIn 0.3s ease-out ${index * 0.05}s both` : "none",
-                      }}
-                    >
-                      <div className="aspect-square overflow-hidden bg-muted flex items-center justify-center">
-                        <img
-                          src={project.primaryMedia}
-                          alt={project.title}
-                          loading="lazy"
-                          className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
-                        />
+                  {items.map((project, index) => {
+                    const primaryMedia = getSafeProjectMedia(project).find((media) => media.role === "primary");
+
+                    return (
+                      <div
+                        key={project.id}
+                        onClick={() => setSelectedProject(project)}
+                        className="group relative overflow-hidden rounded-xl bg-card border border-border shadow-sm cursor-pointer transition-all duration-300 hover:shadow-xl hover:shadow-primary/10 hover:border-primary/30 hover:-translate-y-1"
+                        style={{
+                          animation: isExpanded ? `fadeIn 0.3s ease-out ${index * 0.05}s both` : "none",
+                        }}
+                      >
+                        <div className="aspect-square overflow-hidden bg-muted flex items-center justify-center">
+                          {primaryMedia ? (
+                            <img
+                              src={primaryMedia.src}
+                              alt={project.title}
+                              loading="lazy"
+                              className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
+                            />
+                          ) : (
+                            <p className="px-4 text-center text-sm text-muted-foreground">Media preview unavailable</p>
+                          )}
+                        </div>
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                        <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                          <h3 className="text-white font-medium text-sm leading-tight">
+                            {project.title}
+                          </h3>
+                        </div>
                       </div>
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                      <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                        <h3 className="text-white font-medium text-sm leading-tight">
-                          {project.title}
-                        </h3>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             );
@@ -107,28 +119,30 @@ const ProjectsSection = () => {
             </DialogTitle>
           </DialogHeader>
           <div className="p-4 pt-2 overflow-auto max-h-[80vh]">
-            {selectedProject?.screenshots && selectedProject.screenshots.length > 0 ? (
+            {selectedScreenshots.length > 0 ? (
               <div className="flex flex-col gap-4">
-                {selectedProject.screenshots.map((src, i) => (
-                  <div key={i} className="bg-muted rounded-lg overflow-hidden">
+                {selectedScreenshots.map((media, index) => (
+                  <div key={media.id} className="bg-muted rounded-lg overflow-hidden">
                     <img
-                      src={src}
-                      alt={`${selectedProject.title} screenshot ${i + 1}`}
+                      src={media.src}
+                      alt={`${selectedProject?.title} screenshot ${index + 1}`}
                       loading="lazy"
                       className="w-full h-auto object-contain"
                     />
                   </div>
                 ))}
               </div>
-            ) : (
+            ) : selectedPrimaryMedia ? (
               <div className="bg-muted rounded-lg overflow-hidden flex items-center justify-center">
                 <img
-                  src={selectedProject?.primaryMedia}
+                  src={selectedPrimaryMedia.src}
                   alt={selectedProject?.title}
                   loading="lazy"
                   className="w-full h-auto max-h-[75vh] object-contain"
                 />
               </div>
+            ) : (
+              <p className="py-16 text-center text-muted-foreground">Media preview unavailable</p>
             )}
           </div>
         </DialogContent>

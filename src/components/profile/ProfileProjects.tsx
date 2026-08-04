@@ -1,5 +1,6 @@
-import { Maximize2 } from "lucide-react";
+import { ArrowUpRight, Maximize2 } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 import SectionHeader from "@/components/common/SectionHeader";
 import EditorialGrid from "@/components/layout/EditorialGrid";
@@ -8,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { profileInterfaceCopy } from "@/data/profiles";
 import { projects } from "@/data/projects";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { getSafeProjectMedia } from "@/lib/projects";
 import type { ProfileProjectSelection, SpecializationProfile } from "@/types/profile";
 import type { Project } from "@/types/portfolio";
 
@@ -27,8 +29,12 @@ const ProfileProjects = ({ specializationProfile }: ProfileProjectsProps) => {
   const projectById = new Map(projects.map((project) => [project.id, project]));
   const selectedProjects = specializationProfile.projectSelections.flatMap((selection) => {
     const project = projectById.get(selection.projectId);
-    return project ? [{ selection, project }] : [];
+    const primaryMedia = project && getSafeProjectMedia(project).find((media) => media.role === "primary");
+    return project && primaryMedia ? [{ selection, project, primaryMedia }] : [];
   });
+  const selectedMedia = selectedProject ? getSafeProjectMedia(selectedProject.project) : [];
+  const selectedScreenshots = selectedMedia.filter((media) => media.role === "screenshot");
+  const selectedPrimaryMedia = selectedMedia.find((media) => media.role === "primary");
 
   const layoutClass = (index: number) => {
     if (specializationProfile.emphasis === "product") {
@@ -44,31 +50,40 @@ const ProfileProjects = ({ specializationProfile }: ProfileProjectsProps) => {
       <PageContainer>
         <SectionHeader label={copy.label} title={copy.title} description={copy.description} className="mb-12 lg:mb-16" />
         <EditorialGrid>
-          {selectedProjects.map(({ selection, project }, index) => (
+          {selectedProjects.map(({ selection, project, primaryMedia }, index) => (
             <article key={selection.id} className={layoutClass(index)}>
-              <button
-                type="button"
-                onClick={() => setSelectedProject({ selection, project })}
-                className="group flex h-full w-full flex-col border-t border-[hsl(var(--border-strong))] pt-5 text-left"
-                aria-label={`Open ${project.title} project preview`}
-              >
-                <div className="flex w-full items-center justify-center overflow-hidden bg-background">
-                  {prefersReducedMotion && project.primaryMedia.toLowerCase().includes(".gif") ? (
+              <div className="flex h-full flex-col border-t border-[hsl(var(--border-strong))] pt-5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject({ selection, project })}
+                  className="group relative w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
+                  aria-label={`Open a quick media preview for ${project.title}`}
+                >
+                  <div className="flex w-full items-center justify-center overflow-hidden bg-background">
+                  {prefersReducedMotion && primaryMedia.type === "gif" ? (
                     <div className="flex aspect-[16/10] w-full items-center justify-center border border-border px-6 text-center text-sm text-muted-foreground">
                       {profileInterfaceCopy.reducedMotionMessage}
                     </div>
                   ) : (
-                    <img src={project.primaryMedia} alt={selection.mediaAlt} loading="lazy" className="aspect-[16/10] w-full object-contain transition-transform duration-300 group-hover:scale-[1.01]" />
+                    <img src={primaryMedia.src} alt={selection.mediaAlt} loading="lazy" className="aspect-[16/10] w-full object-contain transition-transform duration-300 group-hover:scale-[1.01]" />
                   )}
-                </div>
+                  </div>
+                  <span className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center border border-border bg-background/90 text-muted-foreground" aria-hidden="true">
+                    <Maximize2 className="h-5 w-5" />
+                  </span>
+                </button>
                 <div className="flex w-full items-start justify-between gap-5 py-5">
                   <div>
                     <p className="type-metadata text-primary">{selection.label}</p>
-                    <h3 className="mt-2 text-xl font-semibold leading-snug text-foreground">{project.title}</h3>
+                    <h3 className="mt-2 text-xl font-semibold leading-snug text-foreground">
+                      <Link to={`/projects/${project.slug}`} className="text-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4">{project.title}</Link>
+                    </h3>
+                    <Link to={`/projects/${project.slug}`} className="text-link mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary">
+                      View project <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
                   </div>
-                  <Maximize2 className="mt-1 h-5 w-5 shrink-0 text-faint" aria-hidden="true" />
                 </div>
-              </button>
+              </div>
             </article>
           ))}
         </EditorialGrid>
@@ -82,16 +97,16 @@ const ProfileProjects = ({ specializationProfile }: ProfileProjectsProps) => {
             <DialogDescription>{copy.description}</DialogDescription>
           </DialogHeader>
           <div className="max-h-[72vh] overflow-y-auto p-4 sm:p-6">
-            {selectedProject?.project.screenshots?.length ? (
+            {selectedScreenshots.length > 0 ? (
               <div className="space-y-5">
-                {selectedProject.project.screenshots.map((screenshot, index) => (
-                  <img key={screenshot} src={screenshot} alt={`${selectedProject.selection.mediaAlt}, screen ${index + 1}`} loading="lazy" className="h-auto w-full border border-border object-contain" />
+                {selectedScreenshots.map((screenshot, index) => (
+                  <img key={screenshot.id} src={screenshot.src} alt={`${selectedProject?.selection.mediaAlt}, screen ${index + 1}`} loading="lazy" className="h-auto w-full border border-border object-contain" />
                 ))}
               </div>
-            ) : selectedProject && prefersReducedMotion && selectedProject.project.primaryMedia.toLowerCase().includes(".gif") ? (
+            ) : selectedProject && selectedPrimaryMedia?.type === "gif" && prefersReducedMotion ? (
               <p className="py-16 text-center text-muted-foreground">{profileInterfaceCopy.reducedMotionMessage}</p>
             ) : (
-              <img src={selectedProject?.project.primaryMedia} alt={selectedProject?.selection.mediaAlt} loading="lazy" className="mx-auto h-auto max-h-[66vh] w-full object-contain" />
+              <img src={selectedPrimaryMedia?.src} alt={selectedProject?.selection.mediaAlt} loading="lazy" className="mx-auto h-auto max-h-[66vh] w-full object-contain" />
             )}
           </div>
         </DialogContent>

@@ -52,9 +52,152 @@ import tableauAutomations from "@/assets/tableau-automations.gif";
 import warehouseCleanupWorkflow from "@/assets/warehouse-cleanup-workflow.gif";
 import warewolfDeliveriesAutomation from "@/assets/warewolf-deliveries-automation.gif";
 import worksmithReport from "@/assets/worksmith-report.gif";
-import type { Project, ProjectGroup } from "@/types/portfolio";
+import type {
+  Project,
+  ProjectCategory,
+  ProjectEvidenceField,
+  ProjectGroup,
+  ProjectMediaItem,
+  ProjectReviewChecklist,
+  ProjectType,
+  RecordId,
+} from "@/types/portfolio";
 
-export const projects: Project[] = [
+type ProjectSeed = Pick<Project, "id" | "order" | "title" | "primaryMedia" | "type" | "screenshots">;
+
+interface PriorityProjectReview {
+  specializationIds: RecordId[];
+  reviewNotes: string[];
+}
+
+const missingEvidence = <T>(reviewNotes?: string[]): ProjectEvidenceField<T> => ({
+  verificationStatus: "missing",
+  ...(reviewNotes ? { reviewNotes } : {}),
+});
+
+const missingReviewChecklist = (): ProjectReviewChecklist => ({
+  context: "missing",
+  problem: "missing",
+  contribution: "missing",
+  technology: "missing",
+  implementation: "missing",
+  outcome: "missing",
+  metrics: "missing",
+  clientDisclosure: "missing",
+  mediaPermission: "missing",
+  mediaSanitization: "missing",
+});
+
+const projectTypeByCategory: Record<ProjectCategory, ProjectType> = {
+  dashboard: "dashboard",
+  automation: "workflow-automation",
+  webapp: "web-application",
+};
+
+const priorityProjectReviews: Record<string, PriorityProjectReview> = {
+  "inventory-intelligence-dashboard": { specializationIds: ["data-analytics"], reviewNotes: ["Priority review: document context, contribution, technology, implementation, outcomes, and media permission."] },
+  "operational-metrics-dashboard": { specializationIds: ["data-analytics"], reviewNotes: ["Priority review: document context, contribution, technology, implementation, outcomes, and media permission."] },
+  "geospatial-analysis-dashboard": { specializationIds: ["data-analytics"], reviewNotes: ["Priority review: document context, contribution, technology, implementation, outcomes, and media permission."] },
+  "sales-dashboard": { specializationIds: ["data-analytics"], reviewNotes: ["Priority review: document context, contribution, technology, implementation, outcomes, and media permission."] },
+  "supply-chain-dashboard": { specializationIds: ["data-analytics", "technical-consulting"], reviewNotes: ["Priority review: document context, contribution, technology, implementation, outcomes, and media permission."] },
+  "client-onboarding-automation": { specializationIds: ["automation-ai", "technical-consulting"], reviewNotes: ["Priority review: document workflow context, controls, contribution, implementation, outcomes, and media permission."] },
+  "acuity-appointments-sync-live-updates": { specializationIds: ["automation-ai"], reviewNotes: ["Priority review: document workflow context, controls, contribution, implementation, outcomes, and vendor-media permission."] },
+  "listflex-lead-pipeline": { specializationIds: ["automation-ai"], reviewNotes: ["Priority review: document workflow context, controls, contribution, implementation, outcomes, and vendor-media permission."] },
+  "low-stock-replenishment-system-flow": { specializationIds: ["automation-ai", "technical-consulting"], reviewNotes: ["Priority review: document workflow context, controls, contribution, implementation, outcomes, and media permission."] },
+  "tableau-automation-reporting-pipeline": { specializationIds: ["automation-ai"], reviewNotes: ["Priority review: document workflow context, controls, contribution, implementation, outcomes, and vendor-media permission."] },
+  "driving-school-student-portal": { specializationIds: ["software-systems"], reviewNotes: ["Priority review: document users, role, team context, implementation, technology, outcomes, and screenshot permission."] },
+  "documentation-chatbot-app": { specializationIds: ["software-systems"], reviewNotes: ["Priority review: document use case, role, implementation, technology, outcomes, and GIF publication permission."] },
+  "hiring-pipeline-dashboard": { specializationIds: ["software-systems"], reviewNotes: ["Priority review: document users, role, implementation, technology, outcomes, and possible employee-data exposure."] },
+  "photo-dashboard-master-script": { specializationIds: ["software-systems"], reviewNotes: ["Priority review: document users, role, implementation, technology, outcomes, and GIF publication permission."] },
+  "hiretrack-recruitment-tracking-platform": { specializationIds: ["software-systems"], reviewNotes: ["Blocked from featured use: current media contains or may contain visible demo credentials and requires frame-by-frame review and redaction."] },
+  "suit-consultations-process-flow": { specializationIds: ["technical-consulting"], reviewNotes: ["Priority review: document engagement context, role, process contribution, implementation use, outcomes, and GIF permission."] },
+  "asset-maintenance-dashboard": { specializationIds: ["technical-consulting"], reviewNotes: ["Priority review: document operational context, contribution, technology, implementation, outcomes, and data provenance."] },
+};
+
+const vendorNamedProjectIds = new Set([
+  "acuity-appointments-sync-live-updates",
+  "aircall-metrics-dashboard",
+  "brightpearl-ship-to-customer",
+  "brightpearl-ship-to-store",
+  "listflex-lead-pipeline",
+  "salesforce-redspot-set-transfer",
+  "shopify-orders-by-staff",
+  "tableau-automation-reporting-pipeline",
+  "worksmith-report",
+]);
+
+const createMediaItem = (project: ProjectSeed, src: string, role: "primary" | "screenshot", index: number): ProjectMediaItem => {
+  const isGif = src.toLowerCase().includes(".gif");
+  const isHireTrack = project.id === "hiretrack-recruitment-tracking-platform";
+  const reviewNotes = ["Publication permission has not been documented."];
+
+  if (isGif) reviewNotes.push("Review every GIF frame for credentials, personal data, client branding, and operational details.");
+  if (project.type === "dashboard") reviewNotes.push("Verify whether displayed values are illustrative, sanitized, or client data before publication.");
+  if (role === "screenshot") reviewNotes.push("Review for customer, employee, financial, operational, or personal data before publication.");
+  if (vendorNamedProjectIds.has(project.id)) reviewNotes.push("Vendor or client branding is named in the canonical record; confirm publication rights.");
+  if (isHireTrack) reviewNotes.push("Potentially visible demo credentials require redaction before any public use.");
+
+  return {
+    id: `${project.id}-${role}-${index + 1}`,
+    src,
+    type: isGif ? "gif" : "image",
+    role,
+    alt: role === "primary" ? `${project.title} preview` : `${project.title} screenshot ${index + 1}`,
+    confidentialityStatus: "review-required",
+    redactionStatus: isHireTrack ? "required" : "not-reviewed",
+    publicationPermission: "permission-unknown",
+    containsCredentials: isHireTrack ? true : "unknown",
+    containsPersonalData: "unknown",
+    containsClientBranding: vendorNamedProjectIds.has(project.id) ? true : "unknown",
+    reviewNotes,
+  };
+};
+
+const createProject = (project: ProjectSeed): Project => {
+  const priorityReview = priorityProjectReviews[project.id];
+  const mediaItems = [
+    createMediaItem(project, project.primaryMedia, "primary", 0),
+    ...(project.screenshots?.map((src, index) => createMediaItem(project, src, "screenshot", index)) ?? []),
+  ];
+
+  return {
+    ...project,
+    slug: project.id,
+    shortDescription: missingEvidence(),
+    projectType: { value: projectTypeByCategory[project.type], verificationStatus: "confirmed" },
+    status: missingEvidence(),
+    dateLabel: missingEvidence(),
+    clientContext: missingEvidence(),
+    clientDisclosure: "undisclosed",
+    industry: missingEvidence(),
+    problem: missingEvidence(),
+    affectedUsers: missingEvidence(),
+    constraints: missingEvidence(),
+    role: missingEvidence(),
+    contribution: missingEvidence(),
+    teamContext: missingEvidence(),
+    solution: missingEvidence(),
+    implementation: missingEvidence(),
+    technologySkillIds: missingEvidence(),
+    qualitativeOutcomes: missingEvidence(),
+    quantitativeOutcomes: [],
+    lessons: missingEvidence(),
+    limitations: missingEvidence(),
+    nextSteps: missingEvidence(),
+    specializationIds: priorityReview
+      ? { value: priorityReview.specializationIds, verificationStatus: "partially-confirmed", reviewNotes: ["Editorial relevance supplied for Stage 4E; factual case-study evidence remains incomplete."] }
+      : missingEvidence(),
+    relatedExperienceIds: missingEvidence(),
+    confidentiality: "review-required",
+    publicationPermission: "permission-unknown",
+    verificationStatus: "missing",
+    reviewNotes: priorityReview?.reviewNotes ?? ["Case-study context has not been reviewed."],
+    reviewChecklist: missingReviewChecklist(),
+    mediaItems,
+  };
+};
+
+const projectSeeds: ProjectSeed[] = [
   { id: "inventory-intelligence-dashboard", order: 1, title: "Inventory Intelligence Dashboard", primaryMedia: inventoryIntelligence, type: "dashboard" },
   { id: "technician-operational-metrics-dashboard", order: 2, title: "Technician Operational Metrics Dashboard", primaryMedia: technicianOperationalMetrics, type: "dashboard" },
   { id: "supply-chain-dashboard", order: 3, title: "Supply Chain Dashboard", primaryMedia: supplyChainDashboard, type: "dashboard" },
@@ -123,6 +266,8 @@ export const projects: Project[] = [
     screenshots: [hrisLanding, hrisDashboard, hrisJobRequests, hrisInitialInterview],
   },
 ];
+
+export const projects: Project[] = projectSeeds.map(createProject);
 
 export const projectGroups: ProjectGroup[] = [
   { id: "dashboard", order: 1, key: "dashboard", heading: "Dashboards", subtitle: "Interactive BI dashboards & data visualizations" },
