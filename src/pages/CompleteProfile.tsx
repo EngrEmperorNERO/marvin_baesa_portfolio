@@ -14,7 +14,11 @@ import { completeProfilePage } from "@/data/complete-profile";
 import { useDocumentMetadata } from "@/hooks/useDocumentMetadata";
 
 const CompleteProfile = () => {
-  useDocumentMetadata(completeProfilePage.seoTitle, completeProfilePage.seoDescription);
+  useDocumentMetadata({
+    title: completeProfilePage.seoTitle,
+    description: completeProfilePage.seoDescription,
+    canonicalPath: "/cv/complete",
+  });
 
   return (
     <PageShell>

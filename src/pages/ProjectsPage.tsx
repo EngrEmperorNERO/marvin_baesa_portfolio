@@ -5,7 +5,11 @@ import { projectPage } from "@/data/project-page";
 import { useDocumentMetadata } from "@/hooks/useDocumentMetadata";
 
 const ProjectsPage = () => {
-  useDocumentMetadata(projectPage.index.seoTitle, projectPage.index.seoDescription);
+  useDocumentMetadata({
+    title: projectPage.index.seoTitle,
+    description: projectPage.index.seoDescription,
+    canonicalPath: "/projects",
+  });
 
   return (
     <PageShell>

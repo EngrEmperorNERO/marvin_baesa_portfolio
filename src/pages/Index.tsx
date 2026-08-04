@@ -7,8 +7,16 @@ import SelectedTestimonials from "@/components/home/SelectedTestimonials";
 import SpecializationSelector from "@/components/home/SpecializationSelector";
 import WorkingApproach from "@/components/home/WorkingApproach";
 import PageShell from "@/components/layout/PageShell";
+import { site } from "@/data/site";
+import { useDocumentMetadata } from "@/hooks/useDocumentMetadata";
 
 const Index = () => {
+  useDocumentMetadata({
+    title: site.defaultTitle,
+    description: site.defaultDescription,
+    canonicalPath: "/",
+  });
+
   return (
     <PageShell>
       <HomeHero />

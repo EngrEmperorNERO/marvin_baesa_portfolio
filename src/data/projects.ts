@@ -95,23 +95,23 @@ const projectTypeByCategory: Record<ProjectCategory, ProjectType> = {
 };
 
 const priorityProjectReviews: Record<string, PriorityProjectReview> = {
-  "inventory-intelligence-dashboard": { specializationIds: ["data-analytics"], reviewNotes: ["Priority review: document context, contribution, technology, implementation, outcomes, and media permission."] },
-  "operational-metrics-dashboard": { specializationIds: ["data-analytics"], reviewNotes: ["Priority review: document context, contribution, technology, implementation, outcomes, and media permission."] },
-  "geospatial-analysis-dashboard": { specializationIds: ["data-analytics"], reviewNotes: ["Priority review: document context, contribution, technology, implementation, outcomes, and media permission."] },
-  "sales-dashboard": { specializationIds: ["data-analytics"], reviewNotes: ["Priority review: document context, contribution, technology, implementation, outcomes, and media permission."] },
-  "supply-chain-dashboard": { specializationIds: ["data-analytics", "technical-consulting"], reviewNotes: ["Priority review: document context, contribution, technology, implementation, outcomes, and media permission."] },
-  "client-onboarding-automation": { specializationIds: ["automation-ai", "technical-consulting"], reviewNotes: ["Priority review: document workflow context, controls, contribution, implementation, outcomes, and media permission."] },
-  "acuity-appointments-sync-live-updates": { specializationIds: ["automation-ai"], reviewNotes: ["Priority review: document workflow context, controls, contribution, implementation, outcomes, and vendor-media permission."] },
-  "listflex-lead-pipeline": { specializationIds: ["automation-ai"], reviewNotes: ["Priority review: document workflow context, controls, contribution, implementation, outcomes, and vendor-media permission."] },
-  "low-stock-replenishment-system-flow": { specializationIds: ["automation-ai", "technical-consulting"], reviewNotes: ["Priority review: document workflow context, controls, contribution, implementation, outcomes, and media permission."] },
-  "tableau-automation-reporting-pipeline": { specializationIds: ["automation-ai"], reviewNotes: ["Priority review: document workflow context, controls, contribution, implementation, outcomes, and vendor-media permission."] },
-  "driving-school-student-portal": { specializationIds: ["software-systems"], reviewNotes: ["Priority review: document users, role, team context, implementation, technology, outcomes, and screenshot permission."] },
-  "documentation-chatbot-app": { specializationIds: ["software-systems"], reviewNotes: ["Priority review: document use case, role, implementation, technology, outcomes, and GIF publication permission."] },
-  "hiring-pipeline-dashboard": { specializationIds: ["software-systems"], reviewNotes: ["Priority review: document users, role, implementation, technology, outcomes, and possible employee-data exposure."] },
-  "photo-dashboard-master-script": { specializationIds: ["software-systems"], reviewNotes: ["Priority review: document users, role, implementation, technology, outcomes, and GIF publication permission."] },
-  "hiretrack-recruitment-tracking-platform": { specializationIds: ["software-systems"], reviewNotes: ["Blocked from featured use: current media contains or may contain visible demo credentials and requires frame-by-frame review and redaction."] },
-  "suit-consultations-process-flow": { specializationIds: ["technical-consulting"], reviewNotes: ["Priority review: document engagement context, role, process contribution, implementation use, outcomes, and GIF permission."] },
-  "asset-maintenance-dashboard": { specializationIds: ["technical-consulting"], reviewNotes: ["Priority review: document operational context, contribution, technology, implementation, outcomes, and data provenance."] },
+  "inventory-intelligence-dashboard": { specializationIds: ["data-analytics"], reviewNotes: import.meta.env.DEV ? ["Priority review: document context, contribution, technology, implementation, outcomes, and media permission."] : [] },
+  "operational-metrics-dashboard": { specializationIds: ["data-analytics"], reviewNotes: import.meta.env.DEV ? ["Priority review: document context, contribution, technology, implementation, outcomes, and media permission."] : [] },
+  "geospatial-analysis-dashboard": { specializationIds: ["data-analytics"], reviewNotes: import.meta.env.DEV ? ["Priority review: document context, contribution, technology, implementation, outcomes, and media permission."] : [] },
+  "sales-dashboard": { specializationIds: ["data-analytics"], reviewNotes: import.meta.env.DEV ? ["Priority review: document context, contribution, technology, implementation, outcomes, and media permission."] : [] },
+  "supply-chain-dashboard": { specializationIds: ["data-analytics", "technical-consulting"], reviewNotes: import.meta.env.DEV ? ["Priority review: document context, contribution, technology, implementation, outcomes, and media permission."] : [] },
+  "client-onboarding-automation": { specializationIds: ["automation-ai", "technical-consulting"], reviewNotes: import.meta.env.DEV ? ["Priority review: document workflow context, controls, contribution, implementation, outcomes, and media permission."] : [] },
+  "acuity-appointments-sync-live-updates": { specializationIds: ["automation-ai"], reviewNotes: import.meta.env.DEV ? ["Priority review: document workflow context, controls, contribution, implementation, outcomes, and vendor-media permission."] : [] },
+  "listflex-lead-pipeline": { specializationIds: ["automation-ai"], reviewNotes: import.meta.env.DEV ? ["Priority review: document workflow context, controls, contribution, implementation, outcomes, and vendor-media permission."] : [] },
+  "low-stock-replenishment-system-flow": { specializationIds: ["automation-ai", "technical-consulting"], reviewNotes: import.meta.env.DEV ? ["Priority review: document workflow context, controls, contribution, implementation, outcomes, and media permission."] : [] },
+  "tableau-automation-reporting-pipeline": { specializationIds: ["automation-ai"], reviewNotes: import.meta.env.DEV ? ["Priority review: document workflow context, controls, contribution, implementation, outcomes, and vendor-media permission."] : [] },
+  "driving-school-student-portal": { specializationIds: ["software-systems"], reviewNotes: import.meta.env.DEV ? ["Priority review: document users, role, team context, implementation, technology, outcomes, and screenshot permission."] : [] },
+  "documentation-chatbot-app": { specializationIds: ["software-systems"], reviewNotes: import.meta.env.DEV ? ["Priority review: document use case, role, implementation, technology, outcomes, and GIF publication permission."] : [] },
+  "hiring-pipeline-dashboard": { specializationIds: ["software-systems"], reviewNotes: import.meta.env.DEV ? ["Priority review: document users, role, implementation, technology, outcomes, and possible employee-data exposure."] : [] },
+  "photo-dashboard-master-script": { specializationIds: ["software-systems"], reviewNotes: import.meta.env.DEV ? ["Priority review: document users, role, implementation, technology, outcomes, and GIF publication permission."] : [] },
+  "hiretrack-recruitment-tracking-platform": { specializationIds: ["software-systems"], reviewNotes: import.meta.env.DEV ? ["Blocked from featured use: current media contains or may contain visible demo credentials and requires frame-by-frame review and redaction."] : [] },
+  "suit-consultations-process-flow": { specializationIds: ["technical-consulting"], reviewNotes: import.meta.env.DEV ? ["Priority review: document engagement context, role, process contribution, implementation use, outcomes, and GIF permission."] : [] },
+  "asset-maintenance-dashboard": { specializationIds: ["technical-consulting"], reviewNotes: import.meta.env.DEV ? ["Priority review: document operational context, contribution, technology, implementation, outcomes, and data provenance."] : [] },
 };
 
 const vendorNamedProjectIds = new Set([
@@ -129,13 +129,15 @@ const vendorNamedProjectIds = new Set([
 const createMediaItem = (project: ProjectSeed, src: string, role: "primary" | "screenshot", index: number): ProjectMediaItem => {
   const isGif = src.toLowerCase().includes(".gif");
   const isHireTrack = project.id === "hiretrack-recruitment-tracking-platform";
-  const reviewNotes = ["Publication permission has not been documented."];
+  const reviewNotes = import.meta.env.DEV ? ["Publication permission has not been documented."] : [];
 
-  if (isGif) reviewNotes.push("Review every GIF frame for credentials, personal data, client branding, and operational details.");
-  if (project.type === "dashboard") reviewNotes.push("Verify whether displayed values are illustrative, sanitized, or client data before publication.");
-  if (role === "screenshot") reviewNotes.push("Review for customer, employee, financial, operational, or personal data before publication.");
-  if (vendorNamedProjectIds.has(project.id)) reviewNotes.push("Vendor or client branding is named in the canonical record; confirm publication rights.");
-  if (isHireTrack) reviewNotes.push("Potentially visible demo credentials require redaction before any public use.");
+  if (import.meta.env.DEV) {
+    if (isGif) reviewNotes.push("Review every GIF frame for credentials, personal data, client branding, and operational details.");
+    if (project.type === "dashboard") reviewNotes.push("Verify whether displayed values are illustrative, sanitized, or client data before publication.");
+    if (role === "screenshot") reviewNotes.push("Review for customer, employee, financial, operational, or personal data before publication.");
+    if (vendorNamedProjectIds.has(project.id)) reviewNotes.push("Vendor or client branding is named in the canonical record; confirm publication rights.");
+    if (isHireTrack) reviewNotes.push("Potentially visible demo credentials require redaction before any public use.");
+  }
 
   return {
     id: `${project.id}-${role}-${index + 1}`,
@@ -185,13 +187,13 @@ const createProject = (project: ProjectSeed): Project => {
     limitations: missingEvidence(),
     nextSteps: missingEvidence(),
     specializationIds: priorityReview
-      ? { value: priorityReview.specializationIds, verificationStatus: "partially-confirmed", reviewNotes: ["Editorial relevance supplied for Stage 4E; factual case-study evidence remains incomplete."] }
+      ? { value: priorityReview.specializationIds, verificationStatus: "partially-confirmed", reviewNotes: import.meta.env.DEV ? ["Editorial relevance supplied for Stage 4E; factual case-study evidence remains incomplete."] : [] }
       : missingEvidence(),
     relatedExperienceIds: missingEvidence(),
     confidentiality: "review-required",
     publicationPermission: "permission-unknown",
     verificationStatus: "missing",
-    reviewNotes: priorityReview?.reviewNotes ?? ["Case-study context has not been reviewed."],
+    reviewNotes: priorityReview?.reviewNotes ?? (import.meta.env.DEV ? ["Case-study context has not been reviewed."] : []),
     reviewChecklist: missingReviewChecklist(),
     mediaItems,
   };

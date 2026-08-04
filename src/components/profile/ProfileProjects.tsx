@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import SectionHeader from "@/components/common/SectionHeader";
 import EditorialGrid from "@/components/layout/EditorialGrid";
 import PageContainer from "@/components/layout/PageContainer";
+import ProjectMedia from "@/components/projects/ProjectMedia";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { profileInterfaceCopy } from "@/data/profiles";
 import { projects } from "@/data/projects";
@@ -59,15 +60,11 @@ const ProfileProjects = ({ specializationProfile }: ProfileProjectsProps) => {
                   className="group relative w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
                   aria-label={`Open a quick media preview for ${project.title}`}
                 >
-                  <div className="flex w-full items-center justify-center overflow-hidden bg-background">
-                  {prefersReducedMotion && primaryMedia.type === "gif" ? (
-                    <div className="flex aspect-[16/10] w-full items-center justify-center border border-border px-6 text-center text-sm text-muted-foreground">
-                      {profileInterfaceCopy.reducedMotionMessage}
-                    </div>
-                  ) : (
-                    <img src={primaryMedia.src} alt={selection.mediaAlt} loading="lazy" className="aspect-[16/10] w-full object-contain transition-transform duration-300 group-hover:scale-[1.01]" />
-                  )}
-                  </div>
+                  <ProjectMedia
+                    media={{ ...primaryMedia, alt: selection.mediaAlt }}
+                    className="aspect-[16/10] w-full bg-background"
+                    imageClassName="aspect-[16/10] transition-transform duration-300 group-hover:scale-[1.01]"
+                  />
                   <span className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center border border-border bg-background/90 text-muted-foreground" aria-hidden="true">
                     <Maximize2 className="h-5 w-5" />
                   </span>
@@ -100,13 +97,13 @@ const ProfileProjects = ({ specializationProfile }: ProfileProjectsProps) => {
             {selectedScreenshots.length > 0 ? (
               <div className="space-y-5">
                 {selectedScreenshots.map((screenshot, index) => (
-                  <img key={screenshot.id} src={screenshot.src} alt={`${selectedProject?.selection.mediaAlt}, screen ${index + 1}`} loading="lazy" className="h-auto w-full border border-border object-contain" />
+                  <img key={screenshot.id} src={screenshot.src} alt={`${selectedProject?.selection.mediaAlt}, screen ${index + 1}`} loading="lazy" decoding="async" className="h-auto w-full border border-border object-contain" />
                 ))}
               </div>
             ) : selectedProject && selectedPrimaryMedia?.type === "gif" && prefersReducedMotion ? (
               <p className="py-16 text-center text-muted-foreground">{profileInterfaceCopy.reducedMotionMessage}</p>
             ) : (
-              <img src={selectedPrimaryMedia?.src} alt={selectedProject?.selection.mediaAlt} loading="lazy" className="mx-auto h-auto max-h-[66vh] w-full object-contain" />
+              <img src={selectedPrimaryMedia?.src} alt={selectedProject?.selection.mediaAlt} loading="lazy" decoding="async" className="mx-auto h-auto max-h-[66vh] w-full object-contain" />
             )}
           </div>
         </DialogContent>

@@ -15,19 +15,18 @@ import { profile } from "@/data/profile";
 import { useDocumentMetadata } from "@/hooks/useDocumentMetadata";
 import { getProjectBySlug, getProjectReadiness } from "@/lib/projects";
 import NotFound from "@/pages/NotFound";
+import type { Project } from "@/types/portfolio";
 
-const ProjectDetailContent = ({ slug }: { slug: string }) => {
-  const project = getProjectBySlug(slug);
-  const metadataTitle = project ? `${project.title} | Marvin Baesa` : "Project Not Found | Marvin Baesa";
-  const metadataDescription = project
-    ? getProjectMetadataDescription(project)
-    : "The requested project could not be found.";
-
-  useDocumentMetadata(metadataTitle, metadataDescription);
-
-  if (!project) return <NotFound />;
-
+const ProjectDetailContent = ({ project }: { project: Project }) => {
   const readiness = getProjectReadiness(project);
+
+  useDocumentMetadata({
+    title: `${project.title} | Marvin Baesa`,
+    description: getProjectMetadataDescription(project),
+    canonicalPath: `/projects/${project.slug}`,
+    noIndex: readiness === "blocked",
+    type: "article",
+  });
 
   return (
     <PageShell>
@@ -60,7 +59,9 @@ const ProjectDetailContent = ({ slug }: { slug: string }) => {
 
 const ProjectDetailPage = () => {
   const { slug } = useParams<{ slug: string }>();
-  return <ProjectDetailContent slug={slug ?? ""} />;
+  const project = getProjectBySlug(slug ?? "");
+
+  return project ? <ProjectDetailContent project={project} /> : <NotFound />;
 };
 
 export default ProjectDetailPage;

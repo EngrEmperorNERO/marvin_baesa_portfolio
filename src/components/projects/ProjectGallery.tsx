@@ -18,7 +18,12 @@ const ProjectGallery = ({ project }: ProjectGalleryProps) => {
           <div className="space-y-6">
             {mediaItems.map((media, index) => (
               <figure key={media.id} className="border border-border bg-secondary/25 p-3 sm:p-5">
-                <ProjectMedia media={media} priority={index === 0} imageClassName="max-h-[75vh]" />
+                <ProjectMedia
+                  media={media}
+                  priority={index === 0 && media.type !== "gif"}
+                  allowMotionPlayback={media.type === "gif"}
+                  imageClassName="max-h-[75vh]"
+                />
                 {media.caption && <figcaption className="mt-3 text-sm leading-relaxed text-muted-foreground">{media.caption}</figcaption>}
               </figure>
             ))}

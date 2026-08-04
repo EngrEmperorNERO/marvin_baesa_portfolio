@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Mail, ArrowDown, Github, Facebook, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import marvinProfile from "@/assets/marvin-profile.png";
+import marvinProfile from "@/assets/marvin-profile-512.jpg";
 import { profile } from "@/data/profile";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 

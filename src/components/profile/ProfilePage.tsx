@@ -21,7 +21,11 @@ interface ProfilePageProps {
 }
 
 const ProfilePage = ({ specializationProfile }: ProfilePageProps) => {
-  useDocumentMetadata(specializationProfile.seoTitle, specializationProfile.seoDescription);
+  useDocumentMetadata({
+    title: specializationProfile.seoTitle,
+    description: specializationProfile.seoDescription,
+    canonicalPath: `/${specializationProfile.slug}`,
+  });
 
   const renderSection = (sectionId: SpecializationSectionId) => {
     switch (sectionId) {

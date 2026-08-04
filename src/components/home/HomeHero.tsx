@@ -2,7 +2,7 @@ import { ArrowDown, ArrowRight } from "lucide-react";
 
 import PageContainer from "@/components/layout/PageContainer";
 import { Button } from "@/components/ui/button";
-import marvinProfile from "@/assets/marvin-profile.png";
+import marvinProfile from "@/assets/marvin-profile-512.jpg";
 import { homepage } from "@/data/homepage";
 import { profile } from "@/data/profile";
 
@@ -36,9 +36,12 @@ const HomeHero = () => (
             <img
               src={marvinProfile}
               alt={`${profile.name}, ${profile.professionalTitle}`}
+              width={512}
+              height={512}
               className="h-20 w-20 shrink-0 rounded-full border border-border object-cover"
               loading="eager"
               decoding="async"
+              fetchPriority="high"
             />
             <div>
               <p className="font-semibold text-foreground">{profile.name}</p>
