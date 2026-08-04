@@ -1,36 +1,38 @@
-import { Quote } from "lucide-react";
 import SectionHeader from "@/components/common/SectionHeader";
-import EditorialGrid from "@/components/layout/EditorialGrid";
-import type { Testimonial } from "@/types/portfolio";
+import PageContainer from "@/components/layout/PageContainer";
+import { testimonials } from "@/data/testimonials";
+import type { SpecializationProfile } from "@/types/profile";
 
 interface ProfileTestimonialsProps {
-  selectedTestimonials: Testimonial[];
+  specializationProfile: SpecializationProfile;
 }
 
-const ProfileTestimonials = ({ selectedTestimonials }: ProfileTestimonialsProps) => (
-  <section className="section-padding">
-    <div className="section-container">
-      <SectionHeader
-        className="mb-12"
-        title="Relevant Testimonials"
-        description="Feedback from leaders and teams represented in the canonical portfolio record."
-      />
-      <EditorialGrid>
-        {selectedTestimonials.map((testimonial) => (
-          <figure key={testimonial.id} className="col-span-4 border border-border rounded-lg p-6 bg-card">
-            <Quote className="w-8 h-8 text-primary/30 mb-4" />
-            <blockquote className="text-sm text-muted-foreground leading-relaxed mb-6">
-              “{testimonial.quote}”
-            </blockquote>
-            <figcaption className="border-t border-border pt-4">
-              <p className="font-semibold">{testimonial.author}</p>
-              <p className="text-sm text-primary">{testimonial.role}</p>
-            </figcaption>
-          </figure>
-        ))}
-      </EditorialGrid>
-    </div>
-  </section>
-);
+const ProfileTestimonials = ({ specializationProfile }: ProfileTestimonialsProps) => {
+  const copy = specializationProfile.sectionCopy.testimonials;
+  const testimonialById = new Map(testimonials.map((testimonial) => [testimonial.id, testimonial]));
+  const selectedTestimonials = specializationProfile.testimonialIds.flatMap((testimonialId) => {
+    const testimonial = testimonialById.get(testimonialId);
+    return testimonial ? [testimonial] : [];
+  });
+
+  return (
+    <section className="section-padding">
+      <PageContainer>
+        <SectionHeader label={copy.label} title={copy.title} description={copy.description} className="mb-12 lg:mb-16" />
+        <div className={`grid gap-10 ${selectedTestimonials.length > 1 ? "lg:grid-cols-2 lg:gap-16" : "max-w-4xl"}`}>
+          {selectedTestimonials.map((testimonial) => (
+            <figure key={testimonial.id} className="border-t border-[hsl(var(--border-strong))] pt-7">
+              <blockquote className="text-xl leading-relaxed tracking-tight text-foreground sm:text-2xl">“{testimonial.quote}”</blockquote>
+              <figcaption className="mt-7 border-l-2 border-primary pl-4">
+                <p className="font-semibold text-foreground">{testimonial.author}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{testimonial.role}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </PageContainer>
+    </section>
+  );
+};
 
 export default ProfileTestimonials;

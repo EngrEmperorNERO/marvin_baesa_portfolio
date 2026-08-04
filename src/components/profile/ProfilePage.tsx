@@ -1,50 +1,59 @@
-import PageShell from "@/components/layout/PageShell";
-import ProfileCapabilities from "@/components/profile/ProfileCapabilities";
+import { Fragment } from "react";
+
+import CapabilityEvidence from "@/components/profile/CapabilityEvidence";
+import CommonSituations from "@/components/profile/CommonSituations";
+import DeliveredSystems from "@/components/profile/DeliveredSystems";
+import DeliveryProcess from "@/components/profile/DeliveryProcess";
 import ProfileCTA from "@/components/profile/ProfileCTA";
 import ProfileExperience from "@/components/profile/ProfileExperience";
 import ProfileHero from "@/components/profile/ProfileHero";
 import ProfileProjects from "@/components/profile/ProfileProjects";
 import ProfileSkills from "@/components/profile/ProfileSkills";
 import ProfileTestimonials from "@/components/profile/ProfileTestimonials";
-import { experiences } from "@/data/experience";
-import { projects } from "@/data/projects";
-import { services } from "@/data/services";
-import { skillCategories, skills } from "@/data/skills";
-import { testimonials } from "@/data/testimonials";
+import RelatedSpecializations from "@/components/profile/RelatedSpecializations";
+import ValueOutcomes from "@/components/profile/ValueOutcomes";
+import PageShell from "@/components/layout/PageShell";
 import { useDocumentMetadata } from "@/hooks/useDocumentMetadata";
-import type { OrderedRecord } from "@/types/portfolio";
-import type { SpecializationProfile } from "@/types/profile";
+import type { SpecializationProfile, SpecializationSectionId } from "@/types/profile";
 
 interface ProfilePageProps {
   specializationProfile: SpecializationProfile;
 }
 
-const selectByIds = <T extends OrderedRecord>(records: T[], ids: string[] = []) => {
-  const recordById = new Map(records.map((record) => [record.id, record]));
-  return ids.flatMap((id) => {
-    const record = recordById.get(id);
-    return record ? [record] : [];
-  });
-};
-
 const ProfilePage = ({ specializationProfile }: ProfilePageProps) => {
   useDocumentMetadata(specializationProfile.seoTitle, specializationProfile.seoDescription);
 
-  const selectedProjects = selectByIds(projects, specializationProfile.featuredProjectIds);
-  const selectedExperiences = selectByIds(experiences, specializationProfile.featuredExperienceIds);
-  const selectedServices = selectByIds(services, specializationProfile.serviceIds);
-  const selectedSkillCategories = selectByIds(skillCategories, specializationProfile.skillCategoryIds);
-  const selectedSkills = selectByIds(skills, specializationProfile.skillIds);
-  const selectedTestimonials = selectByIds(testimonials, specializationProfile.testimonialIds);
+  const renderSection = (sectionId: SpecializationSectionId) => {
+    switch (sectionId) {
+      case "situations":
+        return <CommonSituations specializationProfile={specializationProfile} />;
+      case "systems":
+        return <DeliveredSystems specializationProfile={specializationProfile} />;
+      case "value":
+        return <ValueOutcomes specializationProfile={specializationProfile} />;
+      case "evidence":
+        return <CapabilityEvidence specializationProfile={specializationProfile} />;
+      case "projects":
+        return <ProfileProjects specializationProfile={specializationProfile} />;
+      case "experience":
+        return <ProfileExperience specializationProfile={specializationProfile} />;
+      case "process":
+        return <DeliveryProcess specializationProfile={specializationProfile} />;
+      case "technology":
+        return <ProfileSkills specializationProfile={specializationProfile} />;
+      case "testimonials":
+        return <ProfileTestimonials specializationProfile={specializationProfile} />;
+      case "related":
+        return <RelatedSpecializations specializationProfile={specializationProfile} />;
+    }
+  };
 
   return (
     <PageShell>
       <ProfileHero specializationProfile={specializationProfile} />
-      <ProfileCapabilities specializationProfile={specializationProfile} selectedServices={selectedServices} />
-      <ProfileProjects selectedProjects={selectedProjects} />
-      <ProfileExperience selectedExperiences={selectedExperiences} />
-      <ProfileSkills selectedSkillCategories={selectedSkillCategories} selectedSkills={selectedSkills} />
-      <ProfileTestimonials selectedTestimonials={selectedTestimonials} />
+      {specializationProfile.sectionOrder.map((sectionId) => (
+        <Fragment key={sectionId}>{renderSection(sectionId)}</Fragment>
+      ))}
       <ProfileCTA specializationProfile={specializationProfile} />
     </PageShell>
   );
